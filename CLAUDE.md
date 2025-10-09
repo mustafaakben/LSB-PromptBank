@@ -20,7 +20,9 @@ This is a **client-side only** web application with no build process or backend.
 ### UI Layout
 
 **Sticky Navigation Bar:**
-- Logo (left), category filter chips (center), search bar (right)
+- Logo (left) - clickable, links to https://www.elon.edu/u/academics/business/
+- Category filter chips (center)
+- Search bar (right)
 - Glassmorphism effect: semi-transparent background with backdrop blur
 - Scroll-enhanced shadow when user scrolls down
 - Fully responsive across desktop, tablet, and mobile
@@ -34,6 +36,8 @@ This is a **client-side only** web application with no build process or backend.
 - Category color-coded left borders (4px solid)
 - Hover effects with category-tinted gradients
 - Template-based rendering for performance
+- Staggered entrance animation on initial page load (fade + slide up)
+- Randomized order on each page load/refresh for content discovery
 
 ### Data Model
 
@@ -176,6 +180,8 @@ Search is **multi-field and tokenized**:
 - **ChatGPT integration** - prompts open ChatGPT in new window via deep link: `https://chatgpt.com/?prompt=...`
 - **Modal placeholders** - regex extracts any bracketed/braced content as customizable fields
 - **No backend** - all filtering, search, and rendering happens in browser
+- **Random shuffle** - prompts are shuffled once on page load using Fisher-Yates algorithm for content discovery
+- **Entrance animation** - cards animate in with staggered delays (50ms each, capped at 1000ms) only on initial load
 
 ## Common Tasks
 
@@ -203,3 +209,13 @@ Modify regex pattern in `PromptModal._extractPlaceholders()` (scripts.js:258)
 - Update `generateFilterChips()`: look for `.nav-filters-section .chips` container
 - Update `setupFilters()`: look for `.nav-filters-section .chip` elements
 - These must match the HTML structure in sticky navigation
+
+### Disable/modify animations
+- **Shuffle**: Edit `scripts.js` line 1757 - remove or modify `shuffleArray()` call
+- **Entrance animation**: Edit `scripts.js` lines 1347-1352 - remove or modify animation logic
+- **Animation timing**: Adjust delay in `scripts.js:1350` (currently 50ms between cards)
+- **Animation cap**: Modify `Math.min(successfulRenders * 50, 1000)` to change max delay
+
+### Update footer attribution
+- Edit `index.html` lines 149-151 for developer credit
+- Styles in `style.css` lines 554-564 (`.footer-link` class)

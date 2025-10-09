@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/makben/OneDrive - Elon University/AI Integration/2024/Projects/2025-2-LSB Projects/LSB-Branding/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
