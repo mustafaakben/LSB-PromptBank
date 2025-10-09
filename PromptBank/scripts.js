@@ -1000,33 +1000,23 @@ function createFilterChip(label, filterValue, isActive = false) {
 /** Generate filter chips dynamically based on data categories */
 function generateFilterChips(data) {
   try {
-    // Validate that filter containers exist before attempting to populate them
-    const desktopContainer = $(".filters .chips");
-    const mobileContainer = $(".chips-floating");
+    // Validate that filter container exists (now in sticky nav)
+    const chipsContainer = $(".nav-filters-section .chips");
 
-    if (!desktopContainer) {
-      console.error('generateFilterChips: Desktop filter container (.filters .chips) not found in DOM');
+    if (!chipsContainer) {
+      console.error('generateFilterChips: Filter container (.nav-filters-section .chips) not found in DOM');
       return;
     }
 
-    if (!mobileContainer) {
-      console.error('generateFilterChips: Mobile filter container (.chips-floating) not found in DOM');
-      return;
-    }
-
-    // Clear existing chips (except keep the containers)
-    desktopContainer.innerHTML = "";
-    mobileContainer.innerHTML = "";
+    // Clear existing chips
+    chipsContainer.innerHTML = "";
 
     // Create "All" filter - this should always exist as fallback
     try {
-      const allChipDesktop = createFilterChip("All", "all", true);
-      const allChipMobile = createFilterChip("All", "all", true);
-
-      desktopContainer.appendChild(allChipDesktop);
-      mobileContainer.appendChild(allChipMobile);
+      const allChip = createFilterChip("All", "all", true);
+      chipsContainer.appendChild(allChip);
     } catch (error) {
-      console.error('generateFilterChips: Failed to create "All" filter chips:', error);
+      console.error('generateFilterChips: Failed to create "All" filter chip:', error);
       return;
     }
 
@@ -1049,12 +1039,8 @@ function generateFilterChips(data) {
     categories.forEach((category, index) => {
       try {
         const capitalizedLabel = category.charAt(0).toUpperCase() + category.slice(1);
-
-        const chipDesktop = createFilterChip(capitalizedLabel, category, false);
-        const chipMobile = createFilterChip(capitalizedLabel, category, false);
-
-        desktopContainer.appendChild(chipDesktop);
-        mobileContainer.appendChild(chipMobile);
+        const chip = createFilterChip(capitalizedLabel, category, false);
+        chipsContainer.appendChild(chip);
       } catch (error) {
         console.error(`generateFilterChips: Failed to create chip for category "${category}" at index ${index}:`, error);
       }
@@ -1063,22 +1049,15 @@ function generateFilterChips(data) {
     console.log(`generateFilterChips: Successfully created ${categories.length + 1} filter chips (including "All")`);
   } catch (error) {
     console.error('generateFilterChips: Unexpected error during filter chip generation:', error);
-    
+
     // Attempt graceful degradation - try to at least show "All" filter
     try {
-      const desktopContainer = $(".filters .chips");
-      const mobileContainer = $(".chips-floating");
-      
-      if (desktopContainer && mobileContainer) {
-        desktopContainer.innerHTML = "";
-        mobileContainer.innerHTML = "";
-        
-        const allChipDesktop = createFilterChip("All", "all", true);
-        const allChipMobile = createFilterChip("All", "all", true);
-        
-        desktopContainer.appendChild(allChipDesktop);
-        mobileContainer.appendChild(allChipMobile);
-        
+      const chipsContainer = $(".nav-filters-section .chips");
+
+      if (chipsContainer) {
+        chipsContainer.innerHTML = "";
+        const allChip = createFilterChip("All", "all", true);
+        chipsContainer.appendChild(allChip);
         console.log('generateFilterChips: Graceful degradation - showing only "All" filter');
       }
     } catch (fallbackError) {
@@ -1563,21 +1542,10 @@ function setupFilters(controller) {
 
     generateFilterChips(DATA);
 
-    const desktopChips = $$(".filters .chip");
-    const floatingChips = $$(".chips-floating .chip");
+    const allChips = $$(".nav-filters-section .chip");
 
-    if (!desktopChips || desktopChips.length === 0) {
-      console.error('setupFilters: No desktop filter chips found after generation');
-    }
-
-    if (!floatingChips || floatingChips.length === 0) {
-      console.error('setupFilters: No mobile filter chips found after generation');
-    }
-
-    const allChips = [...desktopChips, ...floatingChips];
-
-    if (allChips.length === 0) {
-      console.error('setupFilters: No filter chips available, cannot set up filtering');
+    if (!allChips || allChips.length === 0) {
+      console.error('setupFilters: No filter chips found after generation');
       return null;
     }
 
@@ -1779,6 +1747,7 @@ document.addEventListener("DOMContentLoaded", () => {
   filterControlsRef = setupFilters(searchControllerInstance);
   setupSearchUI(searchControllerInstance);
   setupScrollToTopButton();
+  setupStickyNavScrollEffect();
 
   if (searchControllerInstance && !filterControlsRef) {
     searchControllerInstance.refresh();
@@ -1786,3 +1755,33 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCards(dataSource, "all");
   }
 });
+
+/* =========================
+   5a) Sticky nav scroll effect
+========================= */
+function setupStickyNavScrollEffect() {
+  const stickyNav = document.querySelector('.sticky-nav');
+  if (!stickyNav) {
+    return;
+  }
+
+  let ticking = false;
+  const scrollThreshold = 20;
+
+  const handleScroll = () => {
+    if (ticking) {
+      return;
+    }
+
+    window.requestAnimationFrame(() => {
+      const scrolled = window.scrollY > scrollThreshold;
+      stickyNav.classList.toggle('scrolled', scrolled);
+      ticking = false;
+    });
+
+    ticking = true;
+  };
+
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  handleScroll(); // Initial check
+}

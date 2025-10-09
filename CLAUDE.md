@@ -12,10 +12,28 @@ LSB-PromptBank is a web-based prompt library application for higher education fa
 
 This is a **client-side only** web application with no build process or backend. The app consists of three main files in the `PromptBank/` directory:
 
-- **index.html** - Single-page application structure with semantic HTML, accessibility features, and a modal system
-- **scripts.js** - All application logic including search, filtering, modal controls, and rendering
+- **index.html** - Single-page application with sticky navigation, semantic HTML, accessibility features, and modal system
+- **scripts.js** - All application logic including search, filtering, modal controls, scroll effects, and rendering
 - **data.js** - Prompt data store (window.PROMPTS array)
-- **style.css** - Complete styling with CSS custom properties and responsive design
+- **style.css** - Complete styling with CSS custom properties, responsive design, and glassmorphism effects
+
+### UI Layout
+
+**Sticky Navigation Bar:**
+- Logo (left), category filter chips (center), search bar (right)
+- Glassmorphism effect: semi-transparent background with backdrop blur
+- Scroll-enhanced shadow when user scrolls down
+- Fully responsive across desktop, tablet, and mobile
+
+**Hero Section:**
+- Maroon title with gold "100+" highlight
+- Decorative maroon-to-gold gradient accent line
+- Improved typography hierarchy
+
+**Prompt Cards:**
+- Category color-coded left borders (4px solid)
+- Hover effects with category-tinted gradients
+- Template-based rendering for performance
 
 ### Data Model
 
@@ -52,10 +70,11 @@ Prompts in `data.js` follow this structure:
 - Focus trapping and keyboard navigation (Tab, Escape)
 - ARIA live regions for screen reader announcements
 
-**Filter System** (`scripts.js:1553-1660`)
-- Dynamically generates category chips from data
-- Syncs active state across desktop and mobile chip bars
+**Filter System** (`scripts.js:1530-1650`)
+- Dynamically generates category chips from data in sticky nav
+- Single responsive chip implementation (no separate desktop/mobile)
 - Integrates with SearchController for combined category + text filtering
+- Now uses `.nav-filters-section .chips` selector for sticky navigation
 
 **Rendering** (`scripts.js:1258-1504`)
 - Template-based card rendering using `<template>` element
@@ -94,9 +113,9 @@ All styles use CSS custom properties defined in `:root` (style.css:20-38):
 - Z-index: `--z-floating`, `--z-modal`
 
 Responsive breakpoints:
-- Mobile: < 700px (floating chips)
-- Tablet/Desktop: ≥ 700px (sticky chips)
-- Large screens: ≥ 1024px (larger gaps)
+- Mobile: < 640px (2-row sticky nav: logo+search, then chips below)
+- Tablet: 640px-1024px (2-row sticky nav, optimized spacing)
+- Desktop: ≥ 1024px (single-row sticky nav: logo, chips, search)
 
 ### Branding
 
@@ -105,13 +124,22 @@ Responsive breakpoints:
 Brand assets in `LSB-Branding/`:
 - Primary colors: Maroon `#73000a`, Gold `#b59a57`
 - Secondary colors: `#dda510`, `#527b82`, `#788a38`
-- Logo: Secondary-Center-Stacked.png (displayed in header)
+- Logo: Secondary-Full-Vertical-With Seperator.png (displayed in sticky nav)
 
-Color scheme (style.css:20-51):
-- Maroon primary: `#73000a` - buttons, links, primary actions
-- Gold accent: `#b59a57` - focus states, active chips, highlights
+Color scheme (style.css:20-64):
+- Maroon primary: `#73000a` - buttons, links, primary actions, card borders (teaching)
+- Gold accent: `#b59a57` - focus states, active chips, highlights, card borders (research)
+- Secondary teal: `#527b82` - card borders (service)
+- Secondary green: `#788a38` - card borders (professional)
 - Warm neutral background: `#f9f7f4`
 - All text combinations meet WCAG AA accessibility standards
+
+**Category Color-Coding:**
+- Teaching prompts: Maroon left border
+- Research prompts: Gold left border
+- Service prompts: Teal left border
+- Professional prompts: Green left border
+- Cards show subtle category-colored gradient on hover
 
 ## Code Patterns
 
@@ -155,13 +183,23 @@ Search is **multi-field and tokenized**:
 Edit `PromptBank/data.js`, modify existing prompt object, refresh page
 
 ### Add new prompt category
-Add prompts with new `category` value to data.js - filter chips generate automatically
+Add prompts with new `category` value to data.js - filter chips generate automatically in sticky nav
 
 ### Change site colors
-Update CSS custom properties in `style.css` `:root` section
+Update CSS custom properties in `style.css` `:root` section (lines 20-64)
 
 ### Modify search behavior
 Edit `SearchController.matchesQuery()` method (scripts.js:1197-1233)
 
 ### Adjust modal placeholder detection
 Modify regex pattern in `PromptModal._extractPlaceholders()` (scripts.js:258)
+
+### Update sticky navigation
+- HTML structure: `index.html` lines 18-69 (`.sticky-nav` container)
+- Styles: `style.css` lines 82-272 (sticky nav + responsive layouts)
+- Scroll effect: `scripts.js` lines 1791-1819 (`setupStickyNavScrollEffect()`)
+
+### Fix filter chip selectors (if HTML structure changes)
+- Update `generateFilterChips()`: look for `.nav-filters-section .chips` container
+- Update `setupFilters()`: look for `.nav-filters-section .chip` elements
+- These must match the HTML structure in sticky navigation

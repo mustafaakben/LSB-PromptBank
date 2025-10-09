@@ -15,45 +15,29 @@
   <!-- Skip link for a11y -->
   <a class="skip-link" href="#content">Skip to content</a>
 
-  <!-- LSB Logo Header -->
-  <header class="site-header" role="banner">
-    <div class="container">
-      <img
-        src="../LSB-Branding/Secondary-Full-Vertical-With Seperator.png"
-        alt="Elon University Learning Spaces & Beyond"
-        class="site-logo"
-      />
-    </div>
-  </header>
-
-  <!-- Main content -->
-  <main id="content" class="site-main" role="main">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <h1 class="hero-title">Prompts for Educators</h1>
-          <p class="hero-subtitle">
-            <span class="hero-highlight">100+</span> professionally crafted prompts designed for higher education faculty. Enhance your academic workflows across teaching, research, service, and professional development.
-            Select a prompt to open ChatGPT with expert-level instructions.
-          </p>
-        </div>
-
-        <!-- Decorative illustrations (purely presentational) -->
-        <div class="hero-art" aria-hidden="true">
-          <div class="art art-left"></div>
-          <div class="art art-right"></div>
-        </div>
+  <!-- Sticky Navigation Bar -->
+  <nav class="sticky-nav" role="banner">
+    <div class="container sticky-nav-inner">
+      <!-- Logo -->
+      <div class="nav-logo-section">
+        <a href="https://www.elon.edu/u/academics/business/" target="_blank" rel="noopener noreferrer" class="logo-link">
+          <img
+            src="../LSB-Branding/Secondary-Full-Vertical-With Seperator.png"
+            alt="Elon University Learning Spaces & Beyond"
+            class="site-logo"
+          />
+        </a>
       </div>
-    </section>
 
-    <!-- Category chips (desktop/tablet) -->
-    <section class="filters">
-      <div class="container filters-inner">
+      <!-- Category Filters -->
+      <div class="nav-filters-section">
         <div class="chips" role="tablist" aria-label="Filter prompts by category">
           <!-- Filter chips will be generated dynamically by JavaScript -->
         </div>
+      </div>
 
+      <!-- Search -->
+      <div class="nav-search-section">
         <div class="search-container" role="search">
           <label class="search-label sr-only" for="promptSearch">Search prompts</label>
           <div class="search-wrapper">
@@ -83,12 +67,29 @@
           <p id="search-help" class="search-help sr-only">Search through prompt titles, descriptions, and tags</p>
         </div>
       </div>
-    </section>
-
-    <!-- Floating chips (mobile) -->
-    <div class="chips chips-floating" role="tablist" aria-label="Filter prompts (mobile)">
-      <!-- Filter chips will be generated dynamically by JavaScript -->
     </div>
+  </nav>
+
+  <!-- Main content -->
+  <main id="content" class="site-main" role="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 class="hero-title">Prompts for Educators</h1>
+          <p class="hero-subtitle">
+            <span class="hero-highlight">100+</span> professionally crafted prompts designed for higher education faculty. Enhance your academic workflows across teaching, research, service, and professional development.
+            Select a prompt to open ChatGPT with expert-level instructions.
+          </p>
+        </div>
+
+        <!-- Decorative illustrations (purely presentational) -->
+        <div class="hero-art" aria-hidden="true">
+          <div class="art art-left"></div>
+          <div class="art art-right"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Cards grid -->
     <section class="cards-section" aria-labelledby="cardsHeading">
