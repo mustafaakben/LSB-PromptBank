@@ -6,6 +6,28 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+/**
+ * Shuffle array using Fisher-Yates algorithm
+ * Creates a new shuffled copy without modifying the original
+ */
+function shuffleArray(array) {
+  if (!Array.isArray(array)) {
+    console.warn('shuffleArray: Input is not an array');
+    return array;
+  }
+
+  // Create a copy to avoid mutating the original
+  const shuffled = [...array];
+
+  // Fisher-Yates shuffle
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
+}
+
 /* =========================
    1b) Search helpers
 ========================= */
@@ -1731,7 +1753,10 @@ function setupSearchUI(controller) {
    5) Init
 ========================= */
 document.addEventListener("DOMContentLoaded", () => {
-  const dataSource = Array.isArray(DATA) ? DATA : [];
+  // Shuffle prompts for fresh discovery on each page load
+  const dataSource = Array.isArray(DATA) ? shuffleArray(DATA) : [];
+
+  console.log('PromptBank: Prompts shuffled for fresh discovery');
 
   try {
     searchControllerInstance = new SearchController({
