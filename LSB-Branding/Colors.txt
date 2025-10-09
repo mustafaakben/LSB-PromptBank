@@ -1,0 +1,15 @@
+# Main Colors
+Main Color (Maroon) : #73000a 
+Main Colors (Gold) : #b59a57
+
+# Secondary Colors:
+#dda510
+#527b82
+#788a38
+
+
+# Primary Tints & Shades for Digital Applications
+#95000d
+#84000b
+#d4c59e
+#c5af7a
