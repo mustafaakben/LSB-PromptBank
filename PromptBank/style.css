@@ -780,11 +780,35 @@ a:hover{ text-decoration: underline; }
 /* ========== 7) Helpers ========== */
 [aria-busy="true"]{ opacity: .7; }
 
+/* Card entrance animation */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card.card-enter {
+  opacity: 0;
+  animation: cardEnter 0.5s ease-out forwards;
+}
+
 /* Reduce motion preference */
 @media (prefers-reduced-motion: reduce){
   .card, .card-send{ transition: none; }
   .chips, .btn, .modal-overlay, .modal-container { transition: none; }
   .search-input, .search-clear, .search-wrapper { transition: none; }
+
+  /* Disable card entrance animation for accessibility */
+  .card.card-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Small typography tweaks on very narrow screens */

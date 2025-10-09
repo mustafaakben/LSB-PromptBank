@@ -920,6 +920,7 @@ const DATA = window.PROMPTS;
 
 let searchControllerInstance = null;
 let filterControlsRef = null;
+let isInitialLoad = true; // Track if this is the first render for animations
 const searchUiRefs = {
   input: null,
   clearButton: null,
@@ -1342,6 +1343,14 @@ function renderCards(data, optionsOrFilter) {
         title.textContent = item.title;
         desc.textContent = item.desc || '';
 
+        // Add entrance animation on initial load only
+        if (isInitialLoad) {
+          article.classList.add('card-enter');
+          // Stagger animation with 50ms delay between cards, cap at 1000ms
+          const delay = Math.min(successfulRenders * 50, 1000);
+          article.style.animationDelay = `${delay}ms`;
+        }
+
         const href = buildChatUrl(item.prompt || item.title);
         link.href = href;
 
@@ -1432,6 +1441,11 @@ function renderCards(data, optionsOrFilter) {
 
     grid.removeAttribute("aria-busy");
     grid.dataset.state = hasResults ? "ready" : (isSearchActive ? "no-results" : "empty");
+
+    // Disable animation for subsequent renders (filter/search changes)
+    if (isInitialLoad && hasResults) {
+      isInitialLoad = false;
+    }
 
     console.log(`renderCards: Rendered ${successfulRenders} cards successfully, ${failedRenders} failed`);
   } catch (error) {
