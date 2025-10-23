@@ -30,7 +30,7 @@ body.modal-open {
   --secondary-green: #788a38;
 
   /* Application Colors */
-  --bg-page: #f9f7f4;          /* Warm neutral background */
+  --bg-page: #ffffff;          /* Clean white background */
   --bg-card: #FFFFFF;
   --text: #0f172a;             /* slate-900 */
   --text-muted: #475569;       /* slate-600 */
@@ -42,13 +42,22 @@ body.modal-open {
   --primary-hover: #5a0008;    /* Darker maroon for hover */
   --accent: #b59a57;           /* LSB Gold */
   --link: #73000a;             /* LSB Maroon for links */
-  --shadow-1: 0 1px 1px rgba(115,0,10,.06), 0 8px 24px rgba(115,0,10,.06);
-  --shadow-2: 0 1px 1px rgba(115,0,10,.06), 0 18px 40px rgba(115,0,10,.10);
+  --shadow-1: 0 2px 4px rgba(115,0,10,.08), 0 8px 24px rgba(115,0,10,.06);
+  --shadow-2: 0 4px 8px rgba(115,0,10,.12), 0 16px 40px rgba(115,0,10,.12);
+  --shadow-hover: 0 8px 32px rgba(115,0,10,.12);
+  --shadow-active: 0 4px 16px rgba(115,0,10,.08);
   --radius: 16px;
   --radius-sm: 10px;
   --container: 1200px;
   --z-floating: 900;
   --z-modal: 1300;
+
+  /* Animation timing */
+  --animation-fast: 0.15s;
+  --animation-normal: 0.25s;
+  --animation-slow: 0.35s;
+  --easing-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
   /* Category Color Coding */
   --category-teaching: #73000a;      /* Maroon */
@@ -77,6 +86,19 @@ a:hover{ text-decoration: underline; }
 :where(a, button, [role="tab"]) :focus{ outline: none; }
 :where(a, button, [role="tab"], .chip, .card-link, .card-send):focus-visible{
   outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px;
+}
+
+/* Enhanced focus indicators for cards on white background */
+.card:focus-visible,
+.card-link:focus-visible{
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hover), 0 0 0 6px rgba(181, 154, 87, 0.15);
+  transform: translate3d(0, -2px, 0) scale(1.02);
+  transition: transform var(--animation-normal) var(--easing-smooth),
+              box-shadow var(--animation-normal) var(--easing-smooth),
+              outline var(--animation-normal) ease;
 }
 
 /* ========== 2) Sticky Navigation ========== */
@@ -243,6 +265,14 @@ a:hover{ text-decoration: underline; }
   border-color: var(--gold-primary);
 }
 
+/* Enhanced focus for chips on white background */
+.chip:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(181, 154, 87, 0.15);
+  transform: translateY(-1px);
+}
+
 /* Responsive: Tablet */
 @media (max-width: 1024px){
   .sticky-nav-inner{
@@ -370,7 +400,8 @@ a:hover{ text-decoration: underline; }
   color: var(--muted-2);
 }
 .search-input:focus-visible{
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(181,154,87,.2);
 }
@@ -469,11 +500,37 @@ a:hover{ text-decoration: underline; }
 /* Card */
 .card{
   position: relative; background: var(--bg-card); border-radius: var(--radius);
-  padding: 18px 18px 16px; box-shadow: var(--shadow-1); border: 1px solid rgba(15, 23, 42, .06);
+  padding: 18px 18px 16px; box-shadow: var(--shadow-1); border: 1px solid rgba(15, 23, 42, .10);
   border-left: 4px solid var(--muted-2);
-  transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease, background-color .25s ease;
+  transition: transform var(--animation-normal) var(--easing-smooth),
+              box-shadow var(--animation-normal) var(--easing-smooth),
+              background-color var(--animation-normal) ease,
+              border-color var(--animation-normal) ease;
+  transform: translate3d(0, 0, 0);
 }
-.card:hover{ box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.card:hover{ 
+  box-shadow: var(--shadow-hover);
+  transform: translate3d(0, -2px, 0) scale(1.02);
+  will-change: transform, box-shadow;
+}
+
+/* Active/Click state animations */
+.card:active{
+  transform: translate3d(0, -1px, 0) scale(0.98);
+  box-shadow: var(--shadow-active);
+  transition: transform var(--animation-fast) var(--easing-smooth),
+              box-shadow var(--animation-fast) var(--easing-smooth);
+}
+
+/* Ensure smooth transition from hover to active */
+.card:hover:active{
+  transform: translate3d(0, -1px, 0) scale(0.98);
+}
+
+/* Animation cleanup - remove will-change when not hovering */
+.card:not(:hover){
+  will-change: auto;
+}
 
 /* Category-specific border colors */
 .card[data-category="teaching"]{
@@ -520,11 +577,25 @@ a:hover{ text-decoration: underline; }
   position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 9999px;
   display: grid; place-items:center; border:1px solid rgba(115,0,10,.12);
   background: var(--primary); color:#fff; box-shadow: 0 6px 16px rgba(115,0,10,.16);
-  opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease, background .2s ease;
+  opacity: 0; transform: translateY(4px); 
+  transition: opacity .2s ease, transform .2s ease, background .2s ease, box-shadow .2s ease;
   cursor: pointer;
 }
 .card:hover .card-send, .card:focus-within .card-send{ opacity: 1; transform: translateY(0); }
 .card-send:hover{ background: var(--primary-hover); }
+.card-send:active{
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 3px 8px rgba(115,0,10,.2);
+  transition: transform var(--animation-fast) var(--easing-smooth),
+              box-shadow var(--animation-fast) var(--easing-smooth);
+}
+
+/* Enhanced focus for card-send button */
+.card-send:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 6px 16px rgba(115,0,10,.16), 0 0 0 4px rgba(181, 154, 87, 0.2);
+}
 
 /* No-JS fallback */
 .nojs{
@@ -534,8 +605,8 @@ a:hover{ text-decoration: underline; }
 
 /* ========== 6) Footer ========== */
 .site-footer{
-  padding: 32px 0 64px; border-top: 1px solid rgba(15,23,42,.08);
-  background: color-mix(in oklab, var(--bg-page) 92%, white);
+  padding: 32px 0 64px; border-top: 1px solid rgba(15,23,42,.12);
+  background: #fafafa;
 }
 .footer-inner{
   text-align: center;
@@ -753,6 +824,12 @@ a:hover{ text-decoration: underline; }
   box-shadow: 0 10px 24px rgba(115, 0, 10, .28);
 }
 
+.btn-primary:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 10px 24px rgba(115, 0, 10, .28), 0 0 0 4px rgba(181, 154, 87, 0.2);
+}
+
 .btn-secondary{
   background: #fff;
   color: var(--text);
@@ -762,6 +839,12 @@ a:hover{ text-decoration: underline; }
 .btn-secondary:hover,
 .btn-secondary:focus-visible{
   background: rgba(226, 232, 240, .5);
+}
+
+.btn-secondary:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(181, 154, 87, 0.15);
 }
 
 @media (max-width: 640px){
@@ -821,11 +904,92 @@ a:hover{ text-decoration: underline; }
   animation: cardEnter 0.5s ease-out forwards;
 }
 
-/* Reduce motion preference */
+/* Reduce motion preference - Comprehensive accessibility support */
 @media (prefers-reduced-motion: reduce){
-  .card, .card-send{ transition: none; }
-  .chips, .btn, .modal-overlay, .modal-container { transition: none; }
-  .search-input, .search-clear, .search-wrapper { transition: none; }
+  /* Disable all transitions and animations */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Card animations - provide alternative visual feedback */
+  .card {
+    transition: none;
+    transform: none;
+  }
+  
+  .card:hover {
+    transform: none;
+    box-shadow: var(--shadow-2); /* Enhanced shadow instead of transform */
+    border-left-width: 6px; /* Thicker border for visual feedback */
+  }
+  
+  .card:active {
+    transform: none;
+    box-shadow: var(--shadow-1); /* Reduced shadow for press feedback */
+    border-left-width: 8px; /* Even thicker border for active state */
+  }
+
+  /* Card send button - static positioning with color feedback */
+  .card-send {
+    transition: none;
+    transform: none;
+    opacity: 1; /* Always visible for reduced motion users */
+    position: static;
+    margin-top: 12px;
+    width: auto;
+    height: auto;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+  }
+  
+  .card-send:hover {
+    background: var(--primary-hover);
+    transform: none;
+  }
+  
+  .card-send:active {
+    background: var(--maroon-dark);
+    transform: none;
+  }
+
+  /* Focus indicators - enhanced for reduced motion */
+  .card:focus-visible,
+  .card-link:focus-visible {
+    transform: none;
+    outline: 4px solid var(--accent);
+    outline-offset: 4px;
+    box-shadow: var(--shadow-2), 0 0 0 8px rgba(181, 154, 87, 0.25);
+  }
+
+  /* Navigation and UI elements */
+  .chip, .btn, .modal-overlay, .modal-container,
+  .search-input, .search-clear, .search-wrapper,
+  .logo-link, .scroll-top {
+    transition: none;
+    transform: none;
+  }
+  
+  /* Alternative hover feedback for chips */
+  .chip:hover {
+    background: var(--chip-active);
+    border-color: var(--gold-primary);
+    transform: none;
+  }
+  
+  /* Alternative hover feedback for buttons */
+  .btn:hover {
+    transform: none;
+  }
+  
+  /* Logo hover - remove transform, keep opacity change */
+  .logo-link:hover {
+    transform: none;
+    opacity: 0.85;
+  }
 
   /* Disable card entrance animation for accessibility */
   .card.card-enter {
@@ -833,12 +997,168 @@ a:hover{ text-decoration: underline; }
     opacity: 1;
     transform: none;
   }
+  
+  /* Modal animations - instant appearance */
+  .modal-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .modal-overlay.is-open .modal-container {
+    transform: none;
+  }
+  
+  /* Scroll behavior */
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  /* Touch-specific card interactions */
+  .card {
+    /* Reduce hover effects on touch devices */
+    transition: transform var(--animation-fast) var(--easing-smooth),
+                box-shadow var(--animation-fast) var(--easing-smooth),
+                background-color var(--animation-fast) ease,
+                border-color var(--animation-fast) ease;
+  }
+  
+  .card:hover {
+    /* Lighter hover effect for touch devices */
+    transform: translate3d(0, -1px, 0) scale(1.01);
+    box-shadow: var(--shadow-2);
+  }
+  
+  .card:active {
+    /* Enhanced active feedback for touch */
+    transform: translate3d(0, 0, 0) scale(0.97);
+    box-shadow: var(--shadow-1);
+    transition: transform 0.1s var(--easing-smooth),
+                box-shadow 0.1s var(--easing-smooth);
+  }
+  
+  /* Touch-optimized card send button */
+  .card-send {
+    width: 44px;
+    height: 44px;
+    right: 12px;
+    bottom: 12px;
+    opacity: 1; /* Always visible on touch devices */
+    transform: none;
+    font-size: 1.1rem;
+  }
+  
+  .card-send:active {
+    transform: scale(0.9);
+    transition: transform 0.1s var(--easing-smooth);
+  }
+}
+
+/* Ensure minimum 44px touch targets across all interactive elements */
+@media (max-width: 768px) {
+  /* Chips - ensure adequate touch targets */
+  .chip {
+    min-height: 44px;
+    padding: 12px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Search clear button */
+  .search-clear {
+    min-width: 44px;
+    min-height: 44px;
+    right: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Modal close button */
+  .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Buttons in modal footer */
+  .btn {
+    min-height: 44px;
+    padding: 12px 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Scroll to top button */
+  .scroll-top {
+    width: 48px;
+    height: 48px;
+  }
+  
+  /* Logo link - ensure adequate touch area */
+  .logo-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+  }
+}
+
+/* Mobile performance optimizations */
+@media (max-width: 640px) {
+  /* Optimize animations for mobile performance */
+  .card {
+    /* Use more efficient transforms on mobile */
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+  
+  .card:hover {
+    /* Lighter animations for mobile performance */
+    transform: translate3d(0, -1px, 0);
+    will-change: transform, box-shadow;
+  }
+  
+  /* Reduce animation complexity on very small screens */
+  .card[data-category="teaching"]:hover,
+  .card[data-category="research"]:hover,
+  .card[data-category="service"]:hover,
+  .card[data-category="professional"]:hover {
+    background: var(--bg-card); /* Remove gradient on mobile for performance */
+  }
+  
+  /* Optimize modal animations for mobile */
+  .modal-container {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+  }
 }
 
 /* Small typography tweaks on very narrow screens */
 @media (max-width: 380px){
   .card-title{ font-size: 1rem; }
-  .chip{ padding: 8px 12px; }
+  
+  /* Ensure chips remain touch-friendly even on very small screens */
+  .chip{ 
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 0.85rem;
+  }
+  
+  /* Adjust card send button for very small screens */
+  .card-send {
+    width: 44px;
+    height: 44px;
+    right: 8px;
+    bottom: 8px;
+  }
 }
 
 
